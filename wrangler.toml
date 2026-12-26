@@ -1,0 +1,59 @@
+name = "lazaruz-ai-bot"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_PRO_MODEL = "gemini-3-flash-preview"
+GROQ_MODEL = "openai/gpt-oss-120b"
+WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+WHISPER_MODEL = "@cf/openai/whisper-large-v3-turbo"
+IMG2IMG_MODEL = "@cf/runwayml/stable-diffusion-v1-5-img2img"
+IMAGE_MODEL_ANIME = "@cf/lykon/dreamshaper-8-lcm"
+TTS_MODEL = "@cf/deepgram/aura-2-en"
+POLLINATIONS_MODEL = "flux"
+WORKERS_AI_REASON_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+WORKERS_AI_FAST_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct:free"
+DAILY_LIMIT = "30"
+MINUTE_LIMIT = "5"
+ARABIC_TIMEZONE = "Africa/Cairo"
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "CHAT_MEMORY"
+class_name = "ChatMemory"
+
+[[durable_objects.bindings]]
+name = "USER_DIR"
+class_name = "UserDirectory"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ChatMemory"]
+
+[[durable_objects.bindings]]
+name = "ESCALATIONS"
+class_name = "Escalations"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["UserDirectory"]
+
+[[durable_objects.bindings]]
+name = "CONVERSATIONS"
+class_name = "Conversations"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Escalations"]
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["Conversations"]
+
+[observability]
+enabled = true
