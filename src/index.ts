@@ -18,6 +18,7 @@ import {
   wantsVoice,
 } from "./media";
 import { ChatMemory, Escalations, UserDirectory } from "./memory";
+import { PRIVACY_HTML, privacyNotice, privacyReply } from "./privacy";
 import { Conversations } from "./conversations";
 import type { ChatClient } from "./chat";
 import { CaptureClient } from "./api";
@@ -745,6 +746,8 @@ async function handleCommand(
     const sent = await telegram.sendMessage(chatId, `Users: ${total}\n${lines.join("\n")}`.slice(0, 3800)).catch(() => false);
     console.log(JSON.stringify({ event: "users_list", total, sent }));
     return;
+  } else if (command === "/privacy") {
+    reply = privacyReply(lang);
   } else if (command === "/stats") {
     if (!parseIds(env.ADMIN_IDS).has(userId)) reply = strings.adminOnly;
     else {
@@ -1079,6 +1082,9 @@ async function processMessage(
       })
       .catch(() => false);
     if (first) {
+      // Say it once, up front: conversations are kept and the developer can read them.
+      const noticeLang = detectLang(message.text ?? "", message.languageCode);
+      await telegram.sendMessage(message.chatId, privacyNotice(noticeLang)).catch(() => undefined);
       const when = new Intl.DateTimeFormat("en-GB", {
         timeZone: env.ARABIC_TIMEZONE ?? "Africa/Cairo",
         dateStyle: "short",
@@ -1112,6 +1118,16 @@ async function processMessage(
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    // Telegram requires every bot to publish a reachable privacy policy.
+    if (url.pathname === "/privacy" && request.method === "GET") {
+      return new Response(PRIVACY_HTML, {
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "public, max-age=3600",
+          "x-content-type-options": "nosniff",
+        },
+      });
+    }
     if (url.pathname.startsWith("/api/v1/")) {
       const key = request.headers.get("x-app-key");
       if (!env.APP_KEY || !key || !(await sameSecret(key, env.APP_KEY))) return json({ detail: "unauthorized" }, 401);
