@@ -202,6 +202,19 @@ If all providers are out of quota, the bot says so and does not invent an answer
 - **Age:** those terms also bar apps aimed at, or likely to be used by, people under 18.
 - The bot stores the last 20 turns per chat and erases a chat 30 days after its last answered message. `/reset` clears the conversation at once.
 - A question that needs a lookup sends the question text to Tavily when a key is configured, otherwise to Google News, Bing News and Wikipedia. A YouTube link is fetched from YouTube. A drawing sends the prompt to Workers AI. A photo, PDF or text file goes to the primary model provider only.
+- **Privacy policy page.** The Worker serves one at `GET /privacy` (Arabic and English, on both `lazaruz-ai-bot` and `open-mind-ai`), the bot answers `/privacy` with the link, and the first message from a new user carries a one-line notice that conversations are stored and reachable by the developer.
+
+### Registering the policy in BotFather (one-time, the bot owner)
+
+Telegram's Bot Developer Terms ask every bot to publish a reachable privacy policy. The bot owner does this once, from their own Telegram account:
+
+1. Open [@BotFather](https://t.me/BotFather) and send `/mybots`.
+2. Pick the bot, then **Bot Settings → Privacy Policy** (some clients show it under **Edit Bot → Edit Privacy Policy**).
+3. Send the URL: `https://lazaruz-ai-bot.lazaruz.workers.dev/privacy`
+4. Confirm the answer BotFather sends back.
+
+Without this step the policy exists but Telegram does not list it on the bot's profile.
+
 - Logs contain the provider name, status, latency and a keyed hash of the chat ID. They never contain message text or keys. While `ADMIN_IDS` is unset, one extra `setup` line records the sender's numeric Telegram id so you can add it.
 
 ## Adding another provider
